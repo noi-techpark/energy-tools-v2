@@ -27,3 +27,6 @@ npm run dev
 ```sh
 npm run build
 ```
+### Online Endpoint
+
+https://energy-tools-v2.opendatahub.testingmachine.eu/
