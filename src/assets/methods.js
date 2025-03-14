@@ -155,9 +155,7 @@ export default {
       6: [],
     }
     //sort the events into their days
-    for(let i = 0; i < events.length) {
-      
-    }
+
   }
 };
    
