@@ -4,5 +4,7 @@
     "Seminar 3": "NOI:NOI-A1-Floor1-CO2",
     "Seminar 4": "NOI:NOI-A1-Floor1-CO2",
     "Foyer": "NOI:NOI-A1-Floor1-CO2",
-    "Crane Hall": "NOI:NOI-A1-Floor1-CO2"
+    "Crane Hall": "NOI:NOI-A1-Floor1-CO2",
+
+    "MinuteDiff": 60
 }
