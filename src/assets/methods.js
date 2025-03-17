@@ -38,7 +38,7 @@ export default {
     const baseUrl = "https://tourism.api.opendatahub.com/v1/EventShort";
 
     const params = new URLSearchParams({
-      pagenumber: "3",
+      pagenumber: "1",
       startdate: this.getDateFormatted(startDate, true),
       enddate: this.getDateFormatted(endDate, true),
       eventlocation: "NOI",
@@ -49,25 +49,31 @@ export default {
     });
 
     const url = `${baseUrl}?${params.toString()}`;
-/*     const events = []; */
-    try {
+
+    const events = [];
+
+    const fetch_page = async (url) => {
       const response = await fetch(url);
       if (!response.ok) {
         throw new Error(`Response status: ${response.status}`);
       }
 
       const json = await response.json();
-      return json;
-/*       events.concat(json.Items)
-
-      if (json.NextPage) {
-        this.getData()
+      if (json.Items && json.Items.length > 0) {
+        events.push(...json.Items);
       }
-
-      return events; */
       
+      if (json.NextPage) {
+        await fetch_page(json.NextPage)
+      } 
+    }
+
+    try {
+      await fetch_page(url);
+      return events;
     } catch (error) {
-      console.error(error.message);
+      console.error("Error fetching data:", error.message);
+      return []
     }
   },
   async getSensorData(dataType, sensorName) {

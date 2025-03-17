@@ -114,8 +114,8 @@ import parameters from "../assets/parameters.json"
 
         const fetchedEvents = await methods.getData(startDate, endDate);
 
-        if (fetchedEvents && fetchedEvents.Items) {
-          const eventsForCalendar = fetchedEvents.Items.forEach(event => {
+        if (fetchedEvents) {
+          const eventsForCalendar = fetchedEvents.forEach(event => {
             return event.RoomBooked.forEach(room => {
 
               // get the start and end of the current event
@@ -184,7 +184,7 @@ import parameters from "../assets/parameters.json"
 
               //handle events starting from first until penultimate
               } else {
-                
+
                 // Calculate time difference between the events
                 let timeDiff = new Date(nextEvent.start) - new Date(currEvent.end);
                 timeDiff = timeDiff / (1000 * 60)

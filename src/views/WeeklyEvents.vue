@@ -81,38 +81,37 @@ import parameters from "../assets/parameters"
         this.events = [];
   
         const fetchedEvents = await methods.getData(this.startDate, this.endDate);
-        if (fetchedEvents && fetchedEvents.Items) {
-          fetchedEvents.Items.forEach(event => {
+        if (fetchedEvents) {
+          fetchedEvents.forEach(event => {
             event.RoomBooked.forEach(room => {
               const roomName = room.SpaceDescRoomMapping
 
+              const eventStart = new Date(room.StartDate);
+              const eventEnd = new Date(room.EndDate);
+
+              console.log("roomName: ", roomName)
+
               //filter only the events for the current room
               if(roomName == this.roomName) {
-
-                const eventStart = new Date(room.StartDate);
-                const eventEnd = new Date(room.EndDate);
-
-                //check special case Seminar 1+2
-                if(roomName == "Seminar 1+2") {
+                const mainEvent = methods.createEvent(eventStart, eventEnd, event, roomName)
+                this.events.push(mainEvent);
+              }
+              //check special case Seminar 1+2
+              if(roomName == "Seminar 1+2") {
                   if(this.roomName == "Seminar 1") {
                     const event1 = methods.createEvent(eventStart, eventEnd, event, room);
                     this.events.push(event1);
                   }
-                  else if (this.roomName == "Seminar 2"){
+                  else if (roomName == "Seminar 2"){
                     const event2 = methods.createEvent(eventStart, eventEnd, event, room);
                     this.events.push(event2);
                   }
-                } else {
-                  const mainEvent = methods.createEvent(eventStart, eventEnd, event, roomName)
-                  this.events.push(mainEvent);
-                };
-              };
+                }
             });
           });
         }
         this.events = this.events.flat();
         let heatingEvents = this.createRoomHeatingEvents();
-        console.log("heating events: ", heatingEvents)
         this.events.push(...heatingEvents);
       },
       async onReady(data) {
@@ -135,7 +134,6 @@ import parameters from "../assets/parameters"
         this.showDialog = true;
       },
       createRoomHeatingEvents() {
-        console.log("entered create heating for room")
         let heatingEvents = []
         let heating;
 
