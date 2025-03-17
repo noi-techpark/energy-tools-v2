@@ -164,5 +164,15 @@ export default {
     }
     return eventsByRoom;
   },
+  getTimeDiff(firstDate, secondDate) {
+    let timeDiff = new Date(firstDate) - new Date(secondDate);
+    timeDiff = timeDiff / (1000 * 60)
+    return timeDiff
+  },
+  setHeatingStart(event) {
+    let heatingStart = new Date(event.start)
+    heatingStart.setMinutes(heatingStart.getMinutes() - 60);
+    return heatingStart;
+  }
 };
    

@@ -152,10 +152,9 @@ import parameters from "../assets/parameters.json"
       createHeatingEvents() {
         let heatingEvents = [];
 
-        // Sort events into individual rooms {room: "Seminar1", events: [...]}, sorted by start time
         const eventsByRoom = methods.sortEventsByRoom(this.events);
 
-        // Check all rooms
+        // Check all rooms for their events
         for (let roomName in eventsByRoom) {
           let events = eventsByRoom[roomName];
 
@@ -166,50 +165,29 @@ import parameters from "../assets/parameters.json"
             // Check the time difference between each event in the room
             while (index < events.length) {
               let currEvent = events[index];
-              let nextEvent = events[index + 1];
-              let heating;
 
               //the heating for the event starts 1 hour before the event
-              let heatingStart = new Date(currEvent.start)
-              heatingStart.setMinutes(heatingStart.getMinutes() - 60);
+              let heatingStart = methods.setHeatingStart(currEvent);
 
-              //handle last event of the day
-              if(!nextEvent) {
-                heating = {
-                  start: methods.getDateFormatted(heatingStart, true),
-                  end: currEvent.end,
-                  class: 'heating',
-                  split: methods.formatRoomName(roomName),
-                };
+              let heating = {
+                start: methods.getDateFormatted(heatingStart, true),
+                end: currEvent.end,
+                class: 'heating',
+                split: methods.formatRoomName(roomName),
+              }
 
-              //handle events starting from first until penultimate
-              } else {
+              if(events[index + 1]) {
+                let nextEvent = events[index + 1];
 
                 // Calculate time difference between the events
-                let timeDiff = new Date(nextEvent.start) - new Date(currEvent.end);
-                timeDiff = timeDiff / (1000 * 60)
+                let timeDiff = methods.getTimeDiff(nextEvent.start, currEvent.end)
 
-                // If the time difference is too small, the events share a heating event
                 if (timeDiff <= parameters["MinuteDiff"]) {
-                  heating = {
-                    start: methods.getDateFormatted(heatingStart, true),
-                    end: nextEvent.end,
-                    class: 'heating',
-                    split: methods.formatRoomName(roomName),
-                  };
-                }
-                // if there is enough time between the events, the event has its won heating
-                else {
-                  heating = {
-                    start: methods.getDateFormatted(heatingStart, true),
-                    end: currEvent.end,
-                    class: 'heating',
-                    split: methods.formatRoomName(roomName),
-                  };
+                  heating.end = nextEvent.end
                 }
               }
-              heatingEvents.push(heating);
-              index += 1;
+              heatingEvents.push(heating)
+              index += 1
             }
           }
         }

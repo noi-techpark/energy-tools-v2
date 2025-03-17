@@ -83,13 +83,12 @@ import parameters from "../assets/parameters"
         const fetchedEvents = await methods.getData(this.startDate, this.endDate);
         if (fetchedEvents) {
           fetchedEvents.forEach(event => {
-            event.RoomBooked.forEach(room => {
+            if(event.RoomBooked) {
+              event.RoomBooked.forEach(room => {
               const roomName = room.SpaceDescRoomMapping
 
               const eventStart = new Date(room.StartDate);
               const eventEnd = new Date(room.EndDate);
-
-              console.log("roomName: ", roomName)
 
               //filter only the events for the current room
               if(roomName == this.roomName) {
@@ -108,8 +107,9 @@ import parameters from "../assets/parameters"
                   }
                 }
             });
-          });
-        }
+          }   
+        });
+      }
         this.events = this.events.flat();
         let heatingEvents = this.createRoomHeatingEvents();
         this.events.push(...heatingEvents);
@@ -135,7 +135,6 @@ import parameters from "../assets/parameters"
       },
       createRoomHeatingEvents() {
         let heatingEvents = []
-        let heating;
 
         // the events are alerady sorted, due to the fetch request structure
         for(let i = 0; i < this.events.length; i++) {
@@ -143,25 +142,24 @@ import parameters from "../assets/parameters"
           let currEvent = this.events[i];
 
           //the heating for the event starts 1 hour before the event
-          let heatingStart = new Date(currEvent.start)
-          heatingStart.setMinutes(heatingStart.getMinutes() - 60);
+          let heatingStart = methods.setHeatingStart(currEvent);
+
+          let heating = {
+            start: methods.getDateFormatted(heatingStart, true),
+            end: currEvent.end,
+            class: 'heating',
+          };
 
           if(this.events[i+1]) {
 
             let nextEvent = this.events[i+1];
 
             // Calculate time difference between the events
-            let timeDiff = new Date(nextEvent.start) - new Date(currEvent.end);
-            timeDiff = timeDiff / (1000 * 60)
+            timeDiff = getTimeDiff(nextEvent.start, currEvent.end);
 
             // create a shared heating event
             if (timeDiff > parameters["MinuteDiff"]) {
-              heating = {
-                start: methods.getDateFormatted(heatingStart, true),
-                end: currEvent.end,
-                class: 'heating',
-              };
-              heatingEvents.push(heating);
+              heating.end = nextEvent.end
             }
 
             // create a single heating event
@@ -171,16 +169,9 @@ import parameters from "../assets/parameters"
                 end: nextEvent.end,
                 class: 'heating',
               };
-              heatingEvents.push(heating);
             }
-          } else {
-            heating = {
-              start: methods.getDateFormatted(heatingStart, true),
-              end: currEvent.end,
-              class: 'heating',
-            };
-            heatingEvents.push(heating);
           }
+          heatingEvents.push(heating);
         }
         return heatingEvents
       }
