@@ -54,6 +54,7 @@
 <script>
 import EventInfo from "../components/EventInfo.vue"
 import methods from "../assets/methods.js"
+import parameters from "../assets/parameters"
 
   export default {
     components: {
@@ -72,7 +73,6 @@ import methods from "../assets/methods.js"
     async mounted() {
       this.roomName = (window.location.hash).replace('#/', '')
       this.roomName = methods.formatRoomName(this.roomName)
-      this.loadRoomEvents();
       methods.scrollToCurrentTime();
     },
     methods: {
@@ -111,18 +111,18 @@ import methods from "../assets/methods.js"
           });
         }
         this.events = this.events.flat();
+        let heatingEvents = this.createRoomHeatingEvents();
+        console.log("heating events: ", heatingEvents)
+        this.events.push(...heatingEvents);
       },
       async onReady(data) {
         //set the start and end date of the current week
         this.startDate = data.startDate;
         this.endDate = data.endDate;
-        console.log("startDate: ", this.startDate)
-        console.log("endDate: ", this.endDate)
+        this.loadRoomEvents();
       },
       async onViewChange(data) {
         //set the start and end date of the current week
-        console.log("startDate: ", this.startDate)
-        console.log("endDate: ", this.endDate)
         this.startDate = data.startDate;
         this.endDate = data.endDate;
         // Get the start and end of the currently selected date
@@ -135,11 +135,59 @@ import methods from "../assets/methods.js"
         this.showDialog = true;
       },
       createRoomHeatingEvents() {
-        const eventsByDay = methods.sortEventsByDay()
-        
+        console.log("entered create heating for room")
+        let heatingEvents = []
+        let heating;
+
+        // the events are alerady sorted, due to the fetch request structure
+        for(let i = 0; i < this.events.length; i++) {
+
+          let currEvent = this.events[i];
+
+          //the heating for the event starts 1 hour before the event
+          let heatingStart = new Date(currEvent.start)
+          heatingStart.setMinutes(heatingStart.getMinutes() - 60);
+
+          if(this.events[i+1]) {
+
+            let nextEvent = this.events[i+1];
+
+            // Calculate time difference between the events
+            let timeDiff = new Date(nextEvent.start) - new Date(currEvent.end);
+            timeDiff = timeDiff / (1000 * 60)
+
+            // create a shared heating event
+            if (timeDiff > parameters["MinuteDiff"]) {
+              heating = {
+                start: methods.getDateFormatted(heatingStart, true),
+                end: currEvent.end,
+                class: 'heating',
+              };
+              heatingEvents.push(heating);
+            }
+
+            // create a single heating event
+            else {
+              heating = {
+                start: methods.getDateFormatted(heatingStart, true),
+                end: nextEvent.end,
+                class: 'heating',
+              };
+              heatingEvents.push(heating);
+            }
+          } else {
+            heating = {
+              start: methods.getDateFormatted(heatingStart, true),
+              end: currEvent.end,
+              class: 'heating',
+            };
+            heatingEvents.push(heating);
+          }
+        }
+        return heatingEvents
       }
+    }
   }
-}
 </script>
 
 <style scoped>

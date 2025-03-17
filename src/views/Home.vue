@@ -159,8 +159,10 @@ import parameters from "../assets/parameters.json"
         for (let roomName in eventsByRoom) {
           let events = eventsByRoom[roomName];
 
+          //check if there are events in this room
           if(events.length > 0) {
             let index = 0;
+
             // Check the time difference between each event in the room
             while (index < events.length) {
               let currEvent = events[index];
@@ -174,13 +176,15 @@ import parameters from "../assets/parameters.json"
               //handle last event of the day
               if(!nextEvent) {
                 heating = {
-                  start: methods.getDateFormatted(heatingStart),
+                  start: methods.getDateFormatted(heatingStart, true),
                   end: currEvent.end,
                   class: 'heating',
                   split: methods.formatRoomName(roomName),
                 };
+
               //handle events starting from first until penultimate
               } else {
+                
                 // Calculate time difference between the events
                 let timeDiff = new Date(nextEvent.start) - new Date(currEvent.end);
                 timeDiff = timeDiff / (1000 * 60)
@@ -188,7 +192,7 @@ import parameters from "../assets/parameters.json"
                 // If the time difference is too small, the events share a heating event
                 if (timeDiff <= parameters["MinuteDiff"]) {
                   heating = {
-                    start: methods.getDateFormatted(heatingStart),
+                    start: methods.getDateFormatted(heatingStart, true),
                     end: nextEvent.end,
                     class: 'heating',
                     split: methods.formatRoomName(roomName),
@@ -197,7 +201,7 @@ import parameters from "../assets/parameters.json"
                 // if there is enough time between the events, the event has its won heating
                 else {
                   heating = {
-                    start: methods.getDateFormatted(heatingStart),
+                    start: methods.getDateFormatted(heatingStart, true),
                     end: currEvent.end,
                     class: 'heating',
                     split: methods.formatRoomName(roomName),

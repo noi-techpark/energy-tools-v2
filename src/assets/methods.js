@@ -17,24 +17,30 @@ export default {
     }
     return "NO MATCH";
   },  
-  getDateFormatted(dateString) {
+  getDateFormatted(dateString, hasTime) {
     const date = new Date(dateString);
     
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, "0");
     const day = String(date.getDate()).padStart(2, "0");
-    const hours = String(date.getHours()).padStart(2, "0");
-    const minutes = String(date.getMinutes()).padStart(2, "0");
 
-    return `${year}-${month}-${day} ${hours}:${minutes}`;
+    if(hasTime) {
+      const hours = String(date.getHours()).padStart(2, "0");
+      const minutes = String(date.getMinutes()).padStart(2, "0");
+      return `${year}-${month}-${day} ${hours}:${minutes}`;
+    } else {
+      return `${year}-${month}-${day}`;
+    }
+
+    
   },
   async getData(startDate, endDate) {
     const baseUrl = "https://tourism.api.opendatahub.com/v1/EventShort";
 
     const params = new URLSearchParams({
-      pagenumber: "1",
-      startdate: this.getDateFormatted(startDate),
-      enddate: this.getDateFormatted(endDate),
+      pagenumber: "3",
+      startdate: this.getDateFormatted(startDate, true),
+      enddate: this.getDateFormatted(endDate, true),
       eventlocation: "NOI",
       active: "true",
       sortorder: "ASC",
@@ -43,7 +49,7 @@ export default {
     });
 
     const url = `${baseUrl}?${params.toString()}`;
-
+/*     const events = []; */
     try {
       const response = await fetch(url);
       if (!response.ok) {
@@ -51,7 +57,15 @@ export default {
       }
 
       const json = await response.json();
-      return json; // Return the data
+      return json;
+/*       events.concat(json.Items)
+
+      if (json.NextPage) {
+        this.getData()
+      }
+
+      return events; */
+      
     } catch (error) {
       console.error(error.message);
     }
@@ -84,8 +98,8 @@ export default {
   },
   createEvent(start, end, event, roomName) {
     const mainEvent = {
-      start: this.getDateFormatted(start),
-      end: this.getDateFormatted(end),
+      start: this.getDateFormatted(start, true),
+      end: this.getDateFormatted(end, true),
       title: event.EventTitle.it,
       content: "",
       class: "event",
@@ -144,18 +158,5 @@ export default {
     }
     return eventsByRoom;
   },
-  sortEventsByDay(events) {
-    let eventsByRoom = {
-      0: [],
-      1: [],
-      2: [],
-      3: [],
-      4: [],
-      5: [],
-      6: [],
-    }
-    //sort the events into their days
-
-  }
 };
    

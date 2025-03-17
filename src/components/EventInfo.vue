@@ -125,7 +125,6 @@ export default {
     },
     updateRoom() {
       this.eventRoom = this.event.split;
-      console.log("eventroom: ", this.eventRoom)
       this.loadSensorData("air-humidity", parameters[`${this.eventRoom}`]);
       this.loadSensorData("air-temperature", parameters[`${this.eventRoom}`]);
       this.loadSensorData("co2-ppm" , parameters[`${this.eventRoom}`]);
