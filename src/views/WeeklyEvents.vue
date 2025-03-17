@@ -111,7 +111,7 @@ import parameters from "../assets/parameters"
         });
       }
         this.events = this.events.flat();
-        let heatingEvents = this.createRoomHeatingEvents();
+        let heatingEvents = methods.createRoomHeatingEvents(this.events);
         this.events.push(...heatingEvents);
       },
       async onReady(data) {
@@ -133,48 +133,6 @@ import parameters from "../assets/parameters"
         this.selectedEvent = event;
         this.showDialog = true;
       },
-      createRoomHeatingEvents() {
-        let heatingEvents = []
-
-        // the events are alerady sorted, due to the fetch request structure
-        for(let i = 0; i < this.events.length; i++) {
-
-          let currEvent = this.events[i];
-
-          //the heating for the event starts 1 hour before the event
-          let heatingStart = methods.setHeatingStart(currEvent);
-
-          let heating = {
-            start: methods.getDateFormatted(heatingStart, true),
-            end: currEvent.end,
-            class: 'heating',
-          };
-
-          if(this.events[i+1]) {
-
-            let nextEvent = this.events[i+1];
-
-            // Calculate time difference between the events
-            timeDiff = getTimeDiff(nextEvent.start, currEvent.end);
-
-            // create a shared heating event
-            if (timeDiff > parameters["MinuteDiff"]) {
-              heating.end = nextEvent.end
-            }
-
-            // create a single heating event
-            else {
-              heating = {
-                start: methods.getDateFormatted(heatingStart, true),
-                end: nextEvent.end,
-                class: 'heating',
-              };
-            }
-          }
-          heatingEvents.push(heating);
-        }
-        return heatingEvents
-      }
     }
   }
 </script>

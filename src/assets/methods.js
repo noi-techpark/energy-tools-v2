@@ -173,6 +173,49 @@ export default {
     let heatingStart = new Date(event.start)
     heatingStart.setMinutes(heatingStart.getMinutes() - 60);
     return heatingStart;
+  },
+  createRoomHeatingEvents(events) {
+    console.log("events: ", events)
+    let heatingEvents = []
+
+    // the events are alerady sorted, due to the fetch request structure
+    for(let i = 0; i < events.length; i++) {
+
+      let currEvent = events[i];
+
+      //the heating for the event starts 1 hour before the event
+      let heatingStart = this.setHeatingStart(currEvent);
+
+      let heating = {
+        start: getDateFormatted(heatingStart, true),
+        end: currEvent.end,
+        class: 'heating',
+      };
+
+      if(this.events[i+1]) {
+
+        let nextEvent = this.events[i+1];
+
+        // Calculate time difference between the events
+        timeDiff = getTimeDiff(nextEvent.start, currEvent.end);
+
+        // create a shared heating event
+        if (timeDiff > parameters["MinuteDiff"]) {
+          heating.end = nextEvent.end
+        }
+
+        // create a single heating event
+        else {
+          heating = {
+            start: methods.getDateFormatted(heatingStart, true),
+            end: nextEvent.end,
+            class: 'heating',
+          };
+        }
+      }
+      heatingEvents.push(heating);
+    }
+    return heatingEvents
   }
 };
    

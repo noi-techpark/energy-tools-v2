@@ -150,8 +150,7 @@ import parameters from "../assets/parameters.json"
         this.showDialog = true;
       },
       createHeatingEvents() {
-        let heatingEvents = [];
-
+        let heatingEvents = []
         const eventsByRoom = methods.sortEventsByRoom(this.events);
 
         // Check all rooms for their events
@@ -160,35 +159,8 @@ import parameters from "../assets/parameters.json"
 
           //check if there are events in this room
           if(events.length > 0) {
-            let index = 0;
-
-            // Check the time difference between each event in the room
-            while (index < events.length) {
-              let currEvent = events[index];
-
-              //the heating for the event starts 1 hour before the event
-              let heatingStart = methods.setHeatingStart(currEvent);
-
-              let heating = {
-                start: methods.getDateFormatted(heatingStart, true),
-                end: currEvent.end,
-                class: 'heating',
-                split: methods.formatRoomName(roomName),
-              }
-
-              if(events[index + 1]) {
-                let nextEvent = events[index + 1];
-
-                // Calculate time difference between the events
-                let timeDiff = methods.getTimeDiff(nextEvent.start, currEvent.end)
-
-                if (timeDiff <= parameters["MinuteDiff"]) {
-                  heating.end = nextEvent.end
-                }
-              }
-              heatingEvents.push(heating)
-              index += 1
-            }
+            let roomHeatingEvents = methods.createRoomHeatingEvents(events);
+            heatingEvents.push(...roomHeatingEvents)
           }
         }
         return heatingEvents;
