@@ -74,7 +74,6 @@
 <script>
 import EventInfo from "../components/EventInfo.vue"
 import methods from "../assets/methods.js"
-import parameters from "../assets/parameters.json"
 
   export default {
     components: {
@@ -138,6 +137,7 @@ import parameters from "../assets/parameters.json"
           });
           const heatingEvents = this.createHeatingEvents();
           this.events.push(...heatingEvents)
+          console.log("final events: ", this.events);
 
         }
       },
@@ -163,6 +163,7 @@ import parameters from "../assets/parameters.json"
             heatingEvents.push(...roomHeatingEvents)
           }
         }
+        console.log("heating home: ", heatingEvents)
         return heatingEvents;
       }
     }
