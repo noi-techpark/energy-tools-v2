@@ -137,7 +137,6 @@ import methods from "../assets/methods.js"
           });
           const heatingEvents = this.createHeatingEvents();
           this.events.push(...heatingEvents)
-          console.log("final events: ", this.events);
 
         }
       },
@@ -163,7 +162,6 @@ import methods from "../assets/methods.js"
             heatingEvents.push(...roomHeatingEvents)
           }
         }
-        console.log("heating home: ", heatingEvents)
         return heatingEvents;
       }
     }

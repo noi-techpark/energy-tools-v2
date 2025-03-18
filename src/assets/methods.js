@@ -1,3 +1,5 @@
+import parameters from "../assets/parameters.json"
+
 export default {
   mapStatus(string) {
     const roomList = [
@@ -175,15 +177,12 @@ export default {
     return heatingStart;
   },
   createRoomHeatingEvents(events) {
-    console.log("events: ", events)
     let heatingEvents = []
 
     // the events are alerady sorted, due to the fetch request structure
     for(let i = 0; i < events.length; i++) {
 
       let currEvent = events[i];
-
-      console.log("currevent: ", currEvent)
 
       //the heating for the event starts 1 hour before the event
       let heatingStart = this.setHeatingStart(currEvent);
@@ -200,10 +199,10 @@ export default {
         let nextEvent = events[i+1];
 
         // Calculate time difference between the events
-        timeDiff = this.getTimeDiff(nextEvent.start, currEvent.end);
+        let timeDiff = this.getTimeDiff(nextEvent.start, currEvent.end);
 
         // create a shared heating event
-        if (timeDiff > parameters["MinuteDiff"]) {
+        if (timeDiff <= parameters["MinuteDiff"]) {
           heating.end = nextEvent.end
         }
 
@@ -211,7 +210,7 @@ export default {
         else {
           heating = {
             start: this.getDateFormatted(heatingStart, true),
-            end: nextEvent.end,
+            end: currEvent.end,
             class: 'heating',
             split: currEvent.split,
           };
@@ -219,7 +218,6 @@ export default {
       }
       heatingEvents.push(heating);
     }
-    console.log("heatingPerRoom: ", heatingEvents)
     return heatingEvents
   }
 };

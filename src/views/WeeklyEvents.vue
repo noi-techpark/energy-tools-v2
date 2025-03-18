@@ -54,7 +54,6 @@
 <script>
 import EventInfo from "../components/EventInfo.vue"
 import methods from "../assets/methods.js"
-import parameters from "../assets/parameters"
 
   export default {
     components: {
@@ -77,39 +76,38 @@ import parameters from "../assets/parameters"
     },
     methods: {
       async loadRoomEvents() {
-        // Make sure the events list is empty
         this.events = [];
-  
+
         const fetchedEvents = await methods.getData(this.startDate, this.endDate);
         if (fetchedEvents) {
           fetchedEvents.forEach(event => {
-            if(event.RoomBooked) {
+            if (event.RoomBooked) {
               event.RoomBooked.forEach(room => {
-              const roomName = room.SpaceDescRoomMapping
+                const roomName = room.SpaceDescRoomMapping;
 
-              const eventStart = new Date(room.StartDate);
-              const eventEnd = new Date(room.EndDate);
+                const eventStart = new Date(room.StartDate);
+                const eventEnd = new Date(room.EndDate);
 
-              //filter only the events for the current room
-              if(roomName == this.roomName) {
-                const mainEvent = methods.createEvent(eventStart, eventEnd, event, roomName)
-                this.events.push(mainEvent);
-              }
-              //check special case Seminar 1+2
-              if(roomName == "Seminar 1+2") {
-                  if(this.roomName == "Seminar 1") {
+                // Filter only the events for the current room
+                if (roomName == this.roomName) {
+                  const mainEvent = methods.createEvent(eventStart, eventEnd, event, roomName);
+                  this.events.push(mainEvent);
+                }
+
+                // Check special case Seminar 1+2
+                if (roomName == "Seminar 1+2") {
+                  if (this.roomName == "Seminar 1") {
                     const event1 = methods.createEvent(eventStart, eventEnd, event, room);
                     this.events.push(event1);
-                  }
-                  else if (roomName == "Seminar 2"){
+                  } else if (roomName == "Seminar 2") {
                     const event2 = methods.createEvent(eventStart, eventEnd, event, room);
                     this.events.push(event2);
                   }
                 }
-            });
-          }   
-        });
-      }
+              });
+            }
+          });
+        }
         this.events = this.events.flat();
         let heatingEvents = methods.createRoomHeatingEvents(this.events);
         this.events.push(...heatingEvents);
