@@ -129,14 +129,17 @@ import methods from "../assets/methods.js"
                 this.events.push(event2);
               } else {
                 const roomName = methods.mapStatus(room.SpaceDesc);
-                // Create the main event
-                const mainEvent = methods.createEvent(eventStart, eventEnd, event, roomName);
-                this.events.push(mainEvent)
+                if(roomName != "NO MATCH") {
+                  // Create the main event
+                  const mainEvent = methods.createEvent(eventStart, eventEnd, event, roomName);
+                  this.events.push(mainEvent)
+                }
               }
             });
           });
           const heatingEvents = this.createHeatingEvents();
           this.events.push(...heatingEvents)
+          console.log("final events: ", this.events)
 
         }
       },
