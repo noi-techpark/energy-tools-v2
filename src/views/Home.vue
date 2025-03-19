@@ -27,7 +27,7 @@
             <vue-cal 
               class="" 
               :disable-views="['years', 'year', 'week', 'month']"
-              :time-step="60"
+              :time-step="30"
               active-view="day"
               today-button
               hide-view-selector
