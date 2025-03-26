@@ -1,3 +1,5 @@
+import parameters from "../assets/parameters.json"
+
 export default {
   mapStatus(string) {
     const roomList = [
@@ -17,43 +19,64 @@ export default {
     }
     return "NO MATCH";
   },  
-  getDateFormatted(dateString) {
+  getDateFormatted(dateString, hasTime) {
     const date = new Date(dateString);
     
     const year = date.getFullYear();
     const month = String(date.getMonth() + 1).padStart(2, "0");
     const day = String(date.getDate()).padStart(2, "0");
-    const hours = String(date.getHours()).padStart(2, "0");
-    const minutes = String(date.getMinutes()).padStart(2, "0");
 
-    return `${year}-${month}-${day} ${hours}:${minutes}`;
+    if(hasTime) {
+      const hours = String(date.getHours()).padStart(2, "0");
+      const minutes = String(date.getMinutes()).padStart(2, "0");
+      return `${year}-${month}-${day} ${hours}:${minutes}`;
+    } else {
+      return `${year}-${month}-${day}`;
+    }
+
+    
   },
   async getData(startDate, endDate) {
     const baseUrl = "https://tourism.api.opendatahub.com/v1/EventShort";
 
     const params = new URLSearchParams({
       pagenumber: "1",
-      startdate: this.getDateFormatted(startDate),
-      enddate: this.getDateFormatted(endDate),
+      startdate: this.getDateFormatted(startDate, true),
+      enddate: this.getDateFormatted(endDate, true),
       eventlocation: "NOI",
       active: "true",
       sortorder: "ASC",
       optimizedates: "true",
       removenullvalues: "true",
+      source: "EBMS"
     });
 
     const url = `${baseUrl}?${params.toString()}`;
 
-    try {
+    const events = [];
+
+    const fetch_page = async (url) => {
       const response = await fetch(url);
       if (!response.ok) {
         throw new Error(`Response status: ${response.status}`);
       }
 
       const json = await response.json();
-      return json; // Return the data
+      if (json.Items && json.Items.length > 0) {
+        events.push(...json.Items);
+      }
+      
+      if (json.NextPage) {
+        await fetch_page(json.NextPage)
+      } 
+    }
+
+    try {
+      await fetch_page(url);
+      return events;
     } catch (error) {
-      console.error(error.message);
+      console.error("Error fetching data:", error.message);
+      return []
     }
   },
   async getSensorData(dataType, sensorName) {
@@ -84,10 +107,10 @@ export default {
   },
   createEvent(start, end, event, roomName) {
     const mainEvent = {
-      start: this.getDateFormatted(start),
-      end: this.getDateFormatted(end),
-      title: event.EventTitle.it,
-      content: "",
+      start: this.getDateFormatted(start, true),
+      end: this.getDateFormatted(end, true),
+      title: event.EventTitle.en,
+      fullTitle: event.EventTitle.en,
       class: "event",
       split: roomName,
       company: event.CompanyName,
@@ -144,18 +167,65 @@ export default {
     }
     return eventsByRoom;
   },
-  sortEventsByDay(events) {
-    let eventsByRoom = {
-      0: [],
-      1: [],
-      2: [],
-      3: [],
-      4: [],
-      5: [],
-      6: [],
-    }
-    //sort the events into their days
+  getTimeDiff(firstDate, secondDate) {
+    let timeDiff = new Date(firstDate) - new Date(secondDate);
+    timeDiff = timeDiff / (1000 * 60)
+    return timeDiff
+  },
+  setHeatingStart(event) {
+    let heatingStart = new Date(event.start)
+    heatingStart.setMinutes(heatingStart.getMinutes() - 60);
+    return heatingStart;
+  },
+  handleMidnight(eventEnd) {
+    let heatingEnd = new Date(eventEnd)
+    heatingEnd.setMinutes(heatingEnd.getMinutes()-1)
+    return heatingEnd;
+  },
+  createRoomHeatingEvents(events) {
 
+    console.log("room: ", events[0].split)
+    let heatingEvents = []
+
+    // the events are alerady sorted, due to the fetch request structure
+    for(let i = 0; i < events.length; i++) {
+
+      let currEvent = events[i];
+
+      console.log("h currEvent: ", currEvent)
+
+      //the heating for the event starts 1 hour before the event
+      let heatingStart = this.setHeatingStart(currEvent);
+
+      console.log("h heatingStart: ", heatingStart)
+
+      let heating = {
+        start: this.getDateFormatted(heatingStart, true),
+        end: currEvent.end,
+        class: 'heating',
+        split: currEvent.split
+      };
+
+      if(events[i+1]) {
+
+        let nextEvent = events[i+1];
+
+        console.log("h next event: ", nextEvent)
+
+        // Calculate time difference between the events
+        let timeDiff = this.getTimeDiff(nextEvent.start, currEvent.end);
+
+        console.log("h time diff: ", timeDiff)
+
+        // create a shared heating event when the event are very close
+        if (timeDiff <= parameters["MinuteDiff"]) {
+          heating.end = nextEvent.end
+        }
+      }
+      console.log("h added heating: ", heating)
+      heatingEvents.push(heating);
+    }
+    return heatingEvents
   }
 };
    

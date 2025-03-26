@@ -13,7 +13,7 @@
             <vue-cal 
               class="" 
               :disable-views="['years', 'year', 'day', 'month']"
-              :time-step="60"
+              :time-step="30"
               active-view="week"
               today-button
               hide-view-selector
@@ -72,57 +72,54 @@ import methods from "../assets/methods.js"
     async mounted() {
       this.roomName = (window.location.hash).replace('#/', '')
       this.roomName = methods.formatRoomName(this.roomName)
-      this.loadRoomEvents();
       methods.scrollToCurrentTime();
     },
     methods: {
       async loadRoomEvents() {
-        // Make sure the events list is empty
         this.events = [];
-  
-        const fetchedEvents = await methods.getData(this.startDate, this.endDate);
-        if (fetchedEvents && fetchedEvents.Items) {
-          fetchedEvents.Items.forEach(event => {
-            event.RoomBooked.forEach(room => {
-              const roomName = room.SpaceDescRoomMapping
 
-              //filter only the events for the current room
-              if(roomName == this.roomName) {
+        const fetchedEvents = await methods.getData(this.startDate, this.endDate);
+        if (fetchedEvents) {
+          fetchedEvents.forEach(event => {
+            if (event.RoomBooked) {
+              event.RoomBooked.forEach(room => {
+                const roomName = room.SpaceDescRoomMapping;
 
                 const eventStart = new Date(room.StartDate);
                 const eventEnd = new Date(room.EndDate);
 
-                //check special case Seminar 1+2
-                if(roomName == "Seminar 1+2") {
-                  if(this.roomName == "Seminar 1") {
+                // Filter only the events for the current room
+                if (roomName == this.roomName) {
+                  const mainEvent = methods.createEvent(eventStart, eventEnd, event, roomName);
+                  this.events.push(mainEvent);
+                }
+
+                // Check special case Seminar 1+2
+                if (roomName == "Seminar 1+2") {
+                  if (this.roomName == "Seminar 1") {
                     const event1 = methods.createEvent(eventStart, eventEnd, event, room);
                     this.events.push(event1);
-                  }
-                  else if (this.roomName == "Seminar 2"){
+                  } else if (roomName == "Seminar 2") {
                     const event2 = methods.createEvent(eventStart, eventEnd, event, room);
                     this.events.push(event2);
                   }
-                } else {
-                  const mainEvent = methods.createEvent(eventStart, eventEnd, event, roomName)
-                  this.events.push(mainEvent);
-                };
-              };
-            });
+                }
+              });
+            }
           });
         }
         this.events = this.events.flat();
+        let heatingEvents = methods.createRoomHeatingEvents(this.events);
+        this.events.push(...heatingEvents);
       },
       async onReady(data) {
         //set the start and end date of the current week
         this.startDate = data.startDate;
         this.endDate = data.endDate;
-        console.log("startDate: ", this.startDate)
-        console.log("endDate: ", this.endDate)
+        this.loadRoomEvents();
       },
       async onViewChange(data) {
         //set the start and end date of the current week
-        console.log("startDate: ", this.startDate)
-        console.log("endDate: ", this.endDate)
         this.startDate = data.startDate;
         this.endDate = data.endDate;
         // Get the start and end of the currently selected date
@@ -134,12 +131,8 @@ import methods from "../assets/methods.js"
         this.selectedEvent = event;
         this.showDialog = true;
       },
-      createRoomHeatingEvents() {
-        const eventsByDay = methods.sortEventsByDay()
-        
-      }
+    }
   }
-}
 </script>
 
 <style scoped>

@@ -2,7 +2,7 @@
     <v-dialog :value="showDialog" @input="updateShowDialog">
         <v-card>
             <v-card-title>
-                <span class="event-info-title">{{event.title}}</span>
+                <span class="event-info-title">{{event.fullTitle}}</span>
                 <span class="close-btn" icon @click="closeDialog">
                 <v-icon>mdi-close</v-icon>
                 </span>
@@ -101,7 +101,6 @@ export default {
     async loadSensorData(dataType, roomName) {
         const fetchedData = await methods.getSensorData(dataType, roomName);
         if (fetchedData) {
-          console.log(`fetched data for ${dataType}: `, fetchedData)
           const value = fetchedData.data[0].mvalue;
           const unit = fetchedData.data[0].tunit;
           const dataString = value + " " + unit;
@@ -125,7 +124,6 @@ export default {
     },
     updateRoom() {
       this.eventRoom = this.event.split;
-      console.log("eventroom: ", this.eventRoom)
       this.loadSensorData("air-humidity", parameters[`${this.eventRoom}`]);
       this.loadSensorData("air-temperature", parameters[`${this.eventRoom}`]);
       this.loadSensorData("co2-ppm" , parameters[`${this.eventRoom}`]);

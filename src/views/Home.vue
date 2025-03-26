@@ -74,7 +74,6 @@
 <script>
 import EventInfo from "../components/EventInfo.vue"
 import methods from "../assets/methods.js"
-import parameters from "../assets/parameters.json"
 
   export default {
     components: {
@@ -113,32 +112,38 @@ import parameters from "../assets/parameters.json"
         endDate.setHours(23, 59, 59, 999);
 
         const fetchedEvents = await methods.getData(startDate, endDate);
+        
+        if (fetchedEvents) {
+          fetchedEvents.forEach(event => {
+            if(event.RoomBooked) {
+              event.RoomBooked.forEach(room => {
+              //filter out the wrong dates
+              if(new Date(room.StartDate) >= startDate && new Date(room.EndDate) <= endDate) {
+                // get the start and end of the current event
+                const eventStart = new Date(room.StartDate);
+                const eventEnd = new Date(room.EndDate);
 
-        if (fetchedEvents && fetchedEvents.Items) {
-          const eventsForCalendar = fetchedEvents.Items.forEach(event => {
-            return event.RoomBooked.forEach(room => {
-
-              // get the start and end of the current event
-              const eventStart = new Date(room.StartDate);
-              const eventEnd = new Date(room.EndDate);
-
-              // Check special case Seminar 1+2
-              if (room.SpaceDescRoomMapping == "Seminar 1+2") {
-                const event1 = methods.createEvent(eventStart, eventEnd, event, "Seminar 1");
-                this.events.push(event1);
-                const event2 = methods.createEvent(eventStart, eventEnd, event, "Seminar 2");
-                this.events.push(event2);
-              } else {
-                const roomName = methods.mapStatus(room.SpaceDesc);
-                // Create the main event
-                const mainEvent = methods.createEvent(eventStart, eventEnd, event, roomName);
-                this.events.push(mainEvent)
+                // Check special case Seminar 1+2
+                if (room.SpaceDescRoomMapping == "Seminar 1+2") {
+                  const event1 = methods.createEvent(eventStart, eventEnd, event, "Seminar 1");
+                  this.events.push(event1);
+                  const event2 = methods.createEvent(eventStart, eventEnd, event, "Seminar 2");
+                  this.events.push(event2);
+                } else {
+                  const roomName = methods.mapStatus(room.SpaceDesc);
+                  if(roomName != "NO MATCH") {
+                    // Create the main event
+                    const mainEvent = methods.createEvent(eventStart, eventEnd, event, roomName);
+                    this.events.push(mainEvent)
+                  }
+                }
               }
             });
+            }
           });
           const heatingEvents = this.createHeatingEvents();
           this.events.push(...heatingEvents)
-
+          console.log("final events: ", this.events)
         }
       },
       async onViewChange(date) {
@@ -150,63 +155,17 @@ import parameters from "../assets/parameters.json"
         this.showDialog = true;
       },
       createHeatingEvents() {
-        let heatingEvents = [];
-
-        // Sort events into individual rooms {room: "Seminar1", events: [...]}, sorted by start time
+        let heatingEvents = []
         const eventsByRoom = methods.sortEventsByRoom(this.events);
 
-        // Check all rooms
+        // Check all rooms for their events
         for (let roomName in eventsByRoom) {
           let events = eventsByRoom[roomName];
 
+          //check if there are events in this room
           if(events.length > 0) {
-            let index = 0;
-            // Check the time difference between each event in the room
-            while (index < events.length) {
-              let currEvent = events[index];
-              let nextEvent = events[index + 1];
-              let heating;
-
-              //the heating for the event starts 1 hour before the event
-              let heatingStart = new Date(currEvent.start)
-              heatingStart.setMinutes(heatingStart.getMinutes() - 60);
-
-              //handle last event of the day
-              if(!nextEvent) {
-                heating = {
-                  start: methods.getDateFormatted(heatingStart),
-                  end: currEvent.end,
-                  class: 'heating',
-                  split: methods.formatRoomName(roomName),
-                };
-              //handle events starting from first until penultimate
-              } else {
-                // Calculate time difference between the events
-                let timeDiff = new Date(nextEvent.start) - new Date(currEvent.end);
-                timeDiff = timeDiff / (1000 * 60)
-
-                // If the time difference is too small, the events share a heating event
-                if (timeDiff <= parameters["MinuteDiff"]) {
-                  heating = {
-                    start: methods.getDateFormatted(heatingStart),
-                    end: nextEvent.end,
-                    class: 'heating',
-                    split: methods.formatRoomName(roomName),
-                  };
-                }
-                // if there is enough time between the events, the event has its won heating
-                else {
-                  heating = {
-                    start: methods.getDateFormatted(heatingStart),
-                    end: currEvent.end,
-                    class: 'heating',
-                    split: methods.formatRoomName(roomName),
-                  };
-                }
-              }
-              heatingEvents.push(heating);
-              index += 1;
-            }
+            let roomHeatingEvents = methods.createRoomHeatingEvents(events);
+            heatingEvents.push(...roomHeatingEvents)
           }
         }
         return heatingEvents;
