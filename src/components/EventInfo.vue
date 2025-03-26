@@ -2,7 +2,7 @@
     <v-dialog :value="showDialog" @input="updateShowDialog">
         <v-card>
             <v-card-title>
-                <span class="event-info-title">{{event.title}}</span>
+                <span class="event-info-title">{{event.fullTitle}}</span>
                 <span class="close-btn" icon @click="closeDialog">
                 <v-icon>mdi-close</v-icon>
                 </span>

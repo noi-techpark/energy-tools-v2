@@ -48,6 +48,7 @@ export default {
       sortorder: "ASC",
       optimizedates: "true",
       removenullvalues: "true",
+      source: "EBMS"
     });
 
     const url = `${baseUrl}?${params.toString()}`;
@@ -108,8 +109,8 @@ export default {
     const mainEvent = {
       start: this.getDateFormatted(start, true),
       end: this.getDateFormatted(end, true),
-      title: event.EventTitle.it,
-      content: "",
+      title: event.EventTitle.en,
+      fullTitle: event.EventTitle.en,
       class: "event",
       split: roomName,
       company: event.CompanyName,
@@ -176,7 +177,14 @@ export default {
     heatingStart.setMinutes(heatingStart.getMinutes() - 60);
     return heatingStart;
   },
+  handleMidnight(eventEnd) {
+    let heatingEnd = new Date(eventEnd)
+    heatingEnd.setMinutes(heatingEnd.getMinutes()-1)
+    return heatingEnd;
+  },
   createRoomHeatingEvents(events) {
+
+    console.log("room: ", events[0].split)
     let heatingEvents = []
 
     // the events are alerady sorted, due to the fetch request structure
@@ -184,8 +192,12 @@ export default {
 
       let currEvent = events[i];
 
+      console.log("h currEvent: ", currEvent)
+
       //the heating for the event starts 1 hour before the event
       let heatingStart = this.setHeatingStart(currEvent);
+
+      console.log("h heatingStart: ", heatingStart)
 
       let heating = {
         start: this.getDateFormatted(heatingStart, true),
@@ -198,24 +210,19 @@ export default {
 
         let nextEvent = events[i+1];
 
+        console.log("h next event: ", nextEvent)
+
         // Calculate time difference between the events
         let timeDiff = this.getTimeDiff(nextEvent.start, currEvent.end);
 
-        // create a shared heating event
+        console.log("h time diff: ", timeDiff)
+
+        // create a shared heating event when the event are very close
         if (timeDiff <= parameters["MinuteDiff"]) {
           heating.end = nextEvent.end
         }
-
-        // create a single heating event
-        else {
-          heating = {
-            start: this.getDateFormatted(heatingStart, true),
-            end: currEvent.end,
-            class: 'heating',
-            split: currEvent.split,
-          };
-        }
       }
+      console.log("h added heating: ", heating)
       heatingEvents.push(heating);
     }
     return heatingEvents
