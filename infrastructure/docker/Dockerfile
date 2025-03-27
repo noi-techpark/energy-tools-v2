@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2025 2025 2024 NOI Techpark <digital@noi.bz.it>
+#
+# SPDX-License-Identifier: AGPL-3.0-or-later
+
 # build stage
 FROM node:lts-alpine as build-stage
 WORKDIR /app
