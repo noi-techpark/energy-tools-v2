@@ -3,7 +3,8 @@
       <!--Room name-->
       <v-row class="title-row">
         <div>
-          <h1 class="roomTitle">{{ roomName }}</h1>
+          <h2 class="roomTitle">{{ roomName }}</h2>
+          <p>{{ heatingStart }}</p>
         </div>
       </v-row>
       <v-row>
@@ -54,6 +55,7 @@
 <script>
 import EventInfo from "../components/EventInfo.vue"
 import methods from "../assets/methods.js"
+import parameters from "../assets/parameters.json"
 
   export default {
     components: {
@@ -67,11 +69,13 @@ import methods from "../assets/methods.js"
         currDate: new Date(),
         selectedDate: new Date(),
         events: [],
+        heatingStart: "",
       };
     },
     async mounted() {
       this.roomName = (window.location.hash).replace('#/', '')
       this.roomName = methods.formatRoomName(this.roomName)
+      this.getHeatingStart();
       methods.scrollToCurrentTime();
     },
     methods: {
@@ -131,6 +135,17 @@ import methods from "../assets/methods.js"
         this.selectedEvent = event;
         this.showDialog = true;
       },
+      getHeatingStart() {
+        let heatingStart = (parameters[this.roomName].heatingStart);
+        if(heatingStart < 0) {
+          heatingStart *= -1;
+          this.heatingStart = "The heating in this room will be turned on " + heatingStart.toString() + " minutes before the event starts"
+        } else if (heatingStart == 0){
+          "The heating in this room be turned on at the same time as the event"
+        } else {
+          this.heatingStart = "The heating in this room be turned on " + heatingStart.toString() + " minutes after the event starts"
+        }
+      }
     }
   }
 </script>
