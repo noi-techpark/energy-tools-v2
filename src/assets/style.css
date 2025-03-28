@@ -80,9 +80,9 @@ a {
     left: 10% !important;
     cursor: pointer;
 }
-/* .event:hover {
-    box-shadow: 0 0px 15px rgba(0, 0, 0, 0.2);
-} */
+.event:hover {
+    background-color: rgb(201, 201, 201);
+}
 .vuecal__event-time {
     display: none;
 }

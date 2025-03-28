@@ -39,7 +39,7 @@
               watchRealTime
               @cell-click="handleCellClick"
               :on-event-click="onEventClick"
-              overlapsPerTimeStep
+              overlaps-per-time-step
               style="height: 90vh"
               >
               <!--Room Labels-->

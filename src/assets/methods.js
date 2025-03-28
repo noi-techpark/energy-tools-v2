@@ -225,7 +225,7 @@ export default {
         let timeDiff = this.getTimeDiff(nextEvent.start, currEvent.end);
 
         // create a shared heating event when the event are very close
-        if (timeDiff <= parameters["MinuteDiff"]) {
+        if (timeDiff <= parameters["MinuteDiff"] && timeDiff >= 0) {
           heating.end = nextEvent.end
         }
       }
