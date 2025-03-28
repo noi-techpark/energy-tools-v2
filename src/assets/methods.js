@@ -184,10 +184,10 @@ export default {
     return heatingStart;
   },
   handleMidnightEnd(date) {
-      let newDate = new Date(date);
-      newDate.setMinutes(59);
-      newDate.setHours(23);
-      return this.getDateFormatted(newDate, true);
+    let newDate = new Date(date);
+    newDate.setMinutes(59);
+    newDate.setHours(23);
+    return this.getDateFormatted(newDate, true);
   },
   handleMidnightStart(date) {
     let newDate = new Date(date);
@@ -195,12 +195,8 @@ export default {
     return newDate;
   },
   hasMidnight(date) {
-    if (typeof date === "string") {
-        return /\b00:00\b/.test(date);
-    } else if (date instanceof Date) {
-        return /\b00:00\b/.test(date.toISOString());
-    }
-    return false;
+    date = this.getDateFormatted(new Date(date), true)
+    return /\b00:00\b/.test(date)
 },
   createRoomHeatingEvents(events) {
 
@@ -234,9 +230,12 @@ export default {
         }
       }
 
-      // handle special case of event ending at 00:00
+      // handle special case of 00:00
       if(this.hasMidnight(heating.end)) {
-        heating.end = this.handleMidnight(heating.end);
+        heating.end = this.handleMidnightEnd(heating.end);
+      }
+      if(this.hasMidnight(heating.start)) {
+        heating.start = this.handleMidnightStart(heating.end);
       }
       heatingEvents.push(heating);
     }
