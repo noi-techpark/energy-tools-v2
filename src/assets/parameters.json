@@ -1,10 +1,27 @@
 {
-    "Seminar 1": "NOI:NOI-A1-Floor1-CO2",
-    "Seminar 2": "NOI:NOI-A1-Floor1-CO2",
-    "Seminar 3": "NOI:NOI-A1-Floor1-CO2",
-    "Seminar 4": "NOI:NOI-A1-Floor1-CO2",
-    "Foyer": "NOI:NOI-A1-Floor1-CO2",
-    "Crane Hall": "NOI:NOI-A1-Floor1-CO2",
-
-    "MinuteDiff": 120
+        "Seminar 1": {
+            "sensor": "NOI:NOI-A1-Floor1-CO2",
+            "heatingStart": -60
+        },
+        "Seminar 2": {
+            "location": "NOI:NOI-A1-Floor1-CO2",
+            "heatingStart": -60
+        },
+        "Seminar 3": {
+            "sensor": "NOI:NOI-A1-Floor1-CO2",
+            "heatingStart": -100
+        },
+        "Seminar 4": {
+            "sensor": "NOI:NOI-A1-Floor1-CO2",
+            "heatingStart": -60
+        },
+        "Foyer": {
+            "sensor": "NOI:NOI-A1-Floor1-CO2",
+            "heatingStart": -60
+        },
+        "Crane Hall": {
+            "sensor": "NOI:NOI-A1-Floor1-CO2",
+            "heatingStart": -60
+        },
+        "MinuteDiff": 120
 }

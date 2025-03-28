@@ -178,9 +178,9 @@ export default {
     timeDiff = timeDiff / (1000 * 60)
     return timeDiff
   },
-  setHeatingStart(event) {
+  setHeatingStart(event, room) {
     let heatingStart = new Date(event.start)
-    heatingStart.setMinutes(heatingStart.getMinutes() - 60);
+    heatingStart.setMinutes(heatingStart.getMinutes() + parameters[room].heatingStart);
     return heatingStart;
   },
   handleMidnightEnd(date) {
@@ -208,7 +208,7 @@ export default {
       let currEvent = events[i];
 
       //the heating for the event starts 1 hour before the event
-      let heatingStart = this.setHeatingStart(currEvent);
+      let heatingStart = this.setHeatingStart(currEvent, currEvent.split);
 
       let heating = {
         start: this.getDateFormatted(heatingStart, true),

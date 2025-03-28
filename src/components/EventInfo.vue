@@ -124,10 +124,10 @@ export default {
     },
     updateRoom() {
       this.eventRoom = this.event.split;
-      this.loadSensorData("air-humidity", parameters[`${this.eventRoom}`]);
-      this.loadSensorData("air-temperature", parameters[`${this.eventRoom}`]);
-      this.loadSensorData("co2-ppm" , parameters[`${this.eventRoom}`]);
-      this.loadSensorData("battery-state-percent", parameters[`${this.eventRoom}`]);
+      this.loadSensorData("air-humidity", parameters[`${this.eventRoom}`].sensor);
+      this.loadSensorData("air-temperature", parameters[`${this.eventRoom}`].sensor);
+      this.loadSensorData("co2-ppm" , parameters[`${this.eventRoom}`].sensor);
+      this.loadSensorData("battery-state-percent", parameters[`${this.eventRoom}`].sensor);
     }
   },
 };
