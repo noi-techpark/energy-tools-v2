@@ -106,6 +106,12 @@ export default {
     }
   },
   createEvent(start, end, event, roomName) {
+    if(this.hasMidnight(end)) {
+      end = this.handleMidnightEnd(end)
+    }
+    if(this.hasMidnight(start)) {
+      start = this.handleMidnightStart(start);
+    }
     const mainEvent = {
       start: this.getDateFormatted(start, true),
       end: this.getDateFormatted(end, true),
@@ -177,14 +183,27 @@ export default {
     heatingStart.setMinutes(heatingStart.getMinutes() - 60);
     return heatingStart;
   },
-  handleMidnight(eventEnd) {
-    let heatingEnd = new Date(eventEnd)
-    heatingEnd.setMinutes(heatingEnd.getMinutes()-1)
-    return heatingEnd;
+  handleMidnightEnd(date) {
+      let newDate = new Date(date);
+      newDate.setMinutes(59);
+      newDate.setHours(23);
+      return this.getDateFormatted(newDate, true);
   },
+  handleMidnightStart(date) {
+    let newDate = new Date(date);
+    newDate.setMinutes(1);
+    return newDate;
+  },
+  hasMidnight(date) {
+    if (typeof date === "string") {
+        return /\b00:00\b/.test(date);
+    } else if (date instanceof Date) {
+        return /\b00:00\b/.test(date.toISOString());
+    }
+    return false;
+},
   createRoomHeatingEvents(events) {
 
-    console.log("room: ", events[0].split)
     let heatingEvents = []
 
     // the events are alerady sorted, due to the fetch request structure
@@ -192,12 +211,8 @@ export default {
 
       let currEvent = events[i];
 
-      console.log("h currEvent: ", currEvent)
-
       //the heating for the event starts 1 hour before the event
       let heatingStart = this.setHeatingStart(currEvent);
-
-      console.log("h heatingStart: ", heatingStart)
 
       let heating = {
         start: this.getDateFormatted(heatingStart, true),
@@ -210,22 +225,21 @@ export default {
 
         let nextEvent = events[i+1];
 
-        console.log("h next event: ", nextEvent)
-
         // Calculate time difference between the events
         let timeDiff = this.getTimeDiff(nextEvent.start, currEvent.end);
-
-        console.log("h time diff: ", timeDiff)
 
         // create a shared heating event when the event are very close
         if (timeDiff <= parameters["MinuteDiff"]) {
           heating.end = nextEvent.end
         }
       }
-      console.log("h added heating: ", heating)
+
+      // handle special case of event ending at 00:00
+      if(this.hasMidnight(heating.end)) {
+        heating.end = this.handleMidnight(heating.end);
+      }
       heatingEvents.push(heating);
     }
     return heatingEvents
   }
-};
-   
+}
