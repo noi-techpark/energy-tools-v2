@@ -61,18 +61,19 @@ a {
 }
 /* Events */
 .vuecal__event-title {
-    font-size: 1rem;
+    font-size: 0.7rem;
+    color: rgb(75, 75, 75);
+    max-height: 100%;
     font-weight: 100;
     overflow: hidden;
     display: -webkit-box;
-    line-clamp: 1;
+    line-clamp: 3;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
-    text-overflow: ellipsis;
 }
 .event {
     background-color: rgb(236, 236, 236);
-    padding: 0.5rem;
+    padding: 0.2rem;
     color: black;
     border-left: 4px solid black;
     border-radius: 5px;
@@ -198,6 +199,5 @@ th, td {
     font-size: 12px;
     position: absolute;
     z-index: 1000;
-    opacity: 1;
     transition: opacity 0.2s ease-in-out;
   }

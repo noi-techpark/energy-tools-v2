@@ -144,7 +144,6 @@ import methods from "../assets/methods.js"
           });
           const heatingEvents = this.createHeatingEvents();
           this.events.push(...heatingEvents)
-          console.log("final events: ", this.events)
         }
       },
       async onViewChange(date) {
@@ -170,7 +169,7 @@ import methods from "../assets/methods.js"
           }
         }
         return heatingEvents;
-      }
+      },
     }
   }
 </script>

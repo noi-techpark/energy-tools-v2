@@ -232,12 +232,13 @@ export default {
   },
   createTooltips() {
 
-    const events = document.querySelectorAll(".heating");
+    const events = document.querySelectorAll(".vuecal__event");
   
     events.forEach(function(currEvent) {
   
       currEvent.addEventListener("mouseover", function (event) {
-        const tooltipText = currEvent.textContent;
+
+        const tooltipText = currEvent.classList.contains("event") ? currEvent.innerText: currEvent.textContent;
     
         const tooltip = document.createElement('div');
         tooltip.classList.add('tooltip');
@@ -246,12 +247,11 @@ export default {
         document.body.appendChild(tooltip);
     
         tooltip.style.position = 'absolute';
-        tooltip.style.visibility = 'visible';
         
         // Update position of the tooltip based on mouse movement
         function onMouseMove(e) {
-            tooltip.style.left = `${e.pageX + 10}px`;
-            tooltip.style.top = `${e.pageY + 10}px`;
+            tooltip.style.left = `${e.pageX + 3}px`;
+            tooltip.style.top = `${e.pageY - 30}px`;
         }
     
         document.addEventListener('mousemove', onMouseMove);
