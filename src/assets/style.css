@@ -61,7 +61,7 @@ a {
 }
 /* Events */
 .vuecal__event-title {
-    font-size: 0.7rem;
+    font-size: 0.8rem;
     color: rgb(75, 75, 75);
     max-height: 100%;
     font-weight: 100;
@@ -73,7 +73,7 @@ a {
 }
 .event {
     background-color: rgb(236, 236, 236);
-    padding: 0.2rem;
+    padding: 0.5rem;
     color: black;
     border-left: 4px solid black;
     border-radius: 5px;
