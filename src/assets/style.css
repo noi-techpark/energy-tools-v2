@@ -187,4 +187,17 @@ th, td {
 }
 .vuecal .clickable {
     cursor: default !important;
+}
+
+/*Tooltip*/
+.tooltip {
+    background-color: rgba(0, 0, 0, 0.7);
+    color: white;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    position: absolute;
+    z-index: 1000;
+    opacity: 1;
+    transition: opacity 0.2s ease-in-out;
   }

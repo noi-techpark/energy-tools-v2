@@ -97,8 +97,9 @@ import methods from "../assets/methods.js"
       };
     },
     async mounted() {
-      this.loadEvents();
+      await this.loadEvents();
       methods.scrollToCurrentTime();
+      methods.createTooltips();
     },
     methods: {
       async loadEvents() {

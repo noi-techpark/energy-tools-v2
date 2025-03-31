@@ -77,6 +77,7 @@ import parameters from "../assets/parameters.json"
       this.roomName = methods.formatRoomName(this.roomName)
       this.getHeatingStart();
       methods.scrollToCurrentTime();
+      methods.createTooltips();
     },
     methods: {
       async loadRoomEvents() {

@@ -109,9 +109,6 @@ export default {
     if(this.hasMidnight(end)) {
       end = this.handleMidnightEnd(end)
     }
-    if(this.hasMidnight(start)) {
-      start = this.handleMidnightStart(start);
-    }
     const mainEvent = {
       start: this.getDateFormatted(start, true),
       end: this.getDateFormatted(end, true),
@@ -189,15 +186,10 @@ export default {
     newDate.setHours(23);
     return this.getDateFormatted(newDate, true);
   },
-  handleMidnightStart(date) {
-    let newDate = new Date(date);
-    newDate.setMinutes(1);
-    return newDate;
-  },
   hasMidnight(date) {
     date = this.getDateFormatted(new Date(date), true)
     return /\b00:00\b/.test(date)
-},
+  },
   createRoomHeatingEvents(events) {
 
     let heatingEvents = []
@@ -234,11 +226,41 @@ export default {
       if(this.hasMidnight(heating.end)) {
         heating.end = this.handleMidnightEnd(heating.end);
       }
-      if(this.hasMidnight(heating.start)) {
-        heating.start = this.handleMidnightStart(heating.end);
-      }
       heatingEvents.push(heating);
     }
     return heatingEvents
+  },
+  createTooltips() {
+
+    const events = document.querySelectorAll(".heating");
+  
+    events.forEach(function(currEvent) {
+  
+      currEvent.addEventListener("mouseover", function (event) {
+        const tooltipText = currEvent.textContent;
+    
+        const tooltip = document.createElement('div');
+        tooltip.classList.add('tooltip');
+        tooltip.textContent = tooltipText;
+    
+        document.body.appendChild(tooltip);
+    
+        tooltip.style.position = 'absolute';
+        tooltip.style.visibility = 'visible';
+        
+        // Update position of the tooltip based on mouse movement
+        function onMouseMove(e) {
+            tooltip.style.left = `${e.pageX + 10}px`;
+            tooltip.style.top = `${e.pageY + 10}px`;
+        }
+    
+        document.addEventListener('mousemove', onMouseMove);
+
+        currEvent.addEventListener('mouseleave', function () {
+            tooltip.remove();
+            document.removeEventListener('mousemove', onMouseMove);
+        });
+      });
+    });    
   }
 }
