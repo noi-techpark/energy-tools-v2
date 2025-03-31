@@ -14,7 +14,7 @@
             <vue-cal 
               class="" 
               :disable-views="['years', 'year', 'day', 'month']"
-              :time-step="30"
+              :time-step="60"
               active-view="week"
               today-button
               hide-view-selector
@@ -77,7 +77,6 @@ import parameters from "../assets/parameters.json"
       this.roomName = methods.formatRoomName(this.roomName)
       this.getHeatingStart();
       methods.scrollToCurrentTime();
-      methods.createTooltips();
     },
     methods: {
       async loadRoomEvents() {
@@ -121,7 +120,8 @@ import parameters from "../assets/parameters.json"
         //set the start and end date of the current week
         this.startDate = data.startDate;
         this.endDate = data.endDate;
-        this.loadRoomEvents();
+        await this.loadRoomEvents();
+        methods.createTooltips();
       },
       async onViewChange(data) {
         //set the start and end date of the current week
