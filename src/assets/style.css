@@ -67,14 +67,15 @@ a {
 }
 /* Events */
 .vuecal__event-title {
-    font-size: 1rem;
+    font-size: 0.8rem;
+    color: rgb(75, 75, 75);
+    max-height: 100%;
     font-weight: 100;
     overflow: hidden;
     display: -webkit-box;
-    line-clamp: 1;
+    line-clamp: 3;
     -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
-    text-overflow: ellipsis;
 }
 .event {
     background-color: rgb(236, 236, 236);
@@ -86,9 +87,9 @@ a {
     left: 10% !important;
     cursor: pointer;
 }
-/* .event:hover {
-    box-shadow: 0 0px 15px rgba(0, 0, 0, 0.2);
-} */
+.event:hover {
+    background-color: rgb(201, 201, 201);
+}
 .vuecal__event-time {
     display: none;
 }
@@ -193,4 +194,16 @@ th, td {
 }
 .vuecal .clickable {
     cursor: default !important;
+}
+
+/*Tooltip*/
+.tooltip {
+    background-color: rgba(0, 0, 0, 0.7);
+    color: white;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 12px;
+    position: absolute;
+    z-index: 1000;
+    transition: opacity 0.2s ease-in-out;
   }

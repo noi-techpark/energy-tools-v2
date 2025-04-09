@@ -110,6 +110,9 @@ export default {
     }
   },
   createEvent(start, end, event, roomName) {
+    if(this.hasMidnight(end)) {
+      end = this.handleMidnightEnd(end)
+    }
     const mainEvent = {
       start: this.getDateFormatted(start, true),
       end: this.getDateFormatted(end, true),
@@ -176,19 +179,23 @@ export default {
     timeDiff = timeDiff / (1000 * 60)
     return timeDiff
   },
-  setHeatingStart(event) {
+  setHeatingStart(event, room) {
     let heatingStart = new Date(event.start)
-    heatingStart.setMinutes(heatingStart.getMinutes() - 60);
+    heatingStart.setMinutes(heatingStart.getMinutes() + parameters[room].heatingStart);
     return heatingStart;
   },
-  handleMidnight(eventEnd) {
-    let heatingEnd = new Date(eventEnd)
-    heatingEnd.setMinutes(heatingEnd.getMinutes()-1)
-    return heatingEnd;
+  handleMidnightEnd(date) {
+    let newDate = new Date(date);
+    newDate.setMinutes(59);
+    newDate.setHours(23);
+    return this.getDateFormatted(newDate, true);
+  },
+  hasMidnight(date) {
+    date = this.getDateFormatted(new Date(date), true)
+    return /\b00:00\b/.test(date)
   },
   createRoomHeatingEvents(events) {
 
-    console.log("room: ", events[0].split)
     let heatingEvents = []
 
     // the events are alerady sorted, due to the fetch request structure
@@ -196,12 +203,8 @@ export default {
 
       let currEvent = events[i];
 
-      console.log("h currEvent: ", currEvent)
-
       //the heating for the event starts 1 hour before the event
-      let heatingStart = this.setHeatingStart(currEvent);
-
-      console.log("h heatingStart: ", heatingStart)
+      let heatingStart = this.setHeatingStart(currEvent, currEvent.split);
 
       let heating = {
         start: this.getDateFormatted(heatingStart, true),
@@ -214,22 +217,54 @@ export default {
 
         let nextEvent = events[i+1];
 
-        console.log("h next event: ", nextEvent)
-
         // Calculate time difference between the events
         let timeDiff = this.getTimeDiff(nextEvent.start, currEvent.end);
 
-        console.log("h time diff: ", timeDiff)
-
         // create a shared heating event when the event are very close
-        if (timeDiff <= parameters["MinuteDiff"]) {
+        if (timeDiff <= parameters["MinuteDiff"] && timeDiff >= 0) {
           heating.end = nextEvent.end
         }
       }
-      console.log("h added heating: ", heating)
+
+      // handle special case of 00:00
+      if(this.hasMidnight(heating.end)) {
+        heating.end = this.handleMidnightEnd(heating.end);
+      }
       heatingEvents.push(heating);
     }
     return heatingEvents
+  },
+  createTooltips() {
+
+    const events = document.querySelectorAll(".vuecal__event");
+  
+    events.forEach(function(currEvent) {
+  
+      currEvent.addEventListener("mouseover", function (event) {
+
+        const tooltipText = currEvent.classList.contains("event") ? currEvent.innerText: currEvent.textContent;
+    
+        const tooltip = document.createElement('div');
+        tooltip.classList.add('tooltip');
+        tooltip.textContent = tooltipText;
+    
+        document.body.appendChild(tooltip);
+    
+        tooltip.style.position = 'absolute';
+        
+        // Update position of the tooltip based on mouse movement
+        function onMouseMove(e) {
+            tooltip.style.left = `${e.pageX + 3}px`;
+            tooltip.style.top = `${e.pageY - 30}px`;
+        }
+    
+        document.addEventListener('mousemove', onMouseMove);
+
+        currEvent.addEventListener('mouseleave', function () {
+            tooltip.remove();
+            document.removeEventListener('mousemove', onMouseMove);
+        });
+      });
+    });    
   }
-};
-   
+}

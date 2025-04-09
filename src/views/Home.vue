@@ -45,7 +45,7 @@ SPDX-License-Identifier: AGPL-3.0-or-later
               watchRealTime
               @cell-click="handleCellClick"
               :on-event-click="onEventClick"
-              overlapsPerTimeStep
+              overlaps-per-time-step
               style="height: 90vh"
               >
               <!--Room Labels-->
@@ -103,8 +103,9 @@ import methods from "../assets/methods.js"
       };
     },
     async mounted() {
-      this.loadEvents();
+      await this.loadEvents();
       methods.scrollToCurrentTime();
+      methods.createTooltips();
     },
     methods: {
       async loadEvents() {
@@ -149,7 +150,6 @@ import methods from "../assets/methods.js"
           });
           const heatingEvents = this.createHeatingEvents();
           this.events.push(...heatingEvents)
-          console.log("final events: ", this.events)
         }
       },
       async onViewChange(date) {
@@ -175,7 +175,7 @@ import methods from "../assets/methods.js"
           }
         }
         return heatingEvents;
-      }
+      },
     }
   }
 </script>
