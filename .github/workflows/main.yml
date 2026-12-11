@@ -15,18 +15,18 @@ env:
   PROJECT_NAME: energy-tools-v2
   DOCKER_IMAGE: ghcr.io/${{ github.repository }}/${{ github.event.repository.name }}-app
   DOCKER_TAG: ${{ github.sha }}
-  SERVER_PORT: 1038 
+  SERVER_PORT: 1038
 
 jobs:
   deploy-test:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     if: github.ref == 'refs/heads/main'
     concurrency:
       group: deploy-test
       cancel-in-progress: true
     steps:
       - name: Checkout source code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
 
       - name: Create .env file
         uses: noi-techpark/github-actions/env-file@v2
@@ -42,24 +42,25 @@ jobs:
           docker-username: ${{ github.actor }}
           docker-password: ${{ secrets.GITHUB_TOKEN }}
 
+      # Scaleway docker01-test, behind the Caddy proxy proxy.default.
       - name: Deploy application
         uses: noi-techpark/github-actions/docker-deploy@v2
         with:
-          hosts: "test"
+          hosts: "scwtest"
           ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
           docker-username: "noi-techpark-bot"
           docker-password: ${{ secrets.GH_PERSONAL_ACCESS_TOKEN }}
           project-name: ${{ env.PROJECT_NAME }}
 
   # deploy-prod:
-  #   runs-on: ubuntu-22.04
+  #   runs-on: ubuntu-24.04
   #   if: github.ref == 'refs/heads/prod'
   #   concurrency:
   #     group: deploy-prod
   #     cancel-in-progress: true
   #   steps:
   #     - name: Checkout source code
-  #       uses: actions/checkout@v2
+  #       uses: actions/checkout@v4
 
   #     - name: Create .env file
   #       uses: noi-techpark/github-actions/env-file@v2
